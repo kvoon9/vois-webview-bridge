@@ -140,9 +140,8 @@ onBridgeReady((bridge) => {
   bridge.send('close-page')
 
   void bridge.request('wechat-app-prepay', {
-    appid: 'wx...',
     partnerid: '...',
-    prepay_id: '...',
+    prepayid: '...',
     noncestr: '...',
     timestamp: 1752400000,
     sign: '...',

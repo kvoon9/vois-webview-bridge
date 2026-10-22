@@ -29,9 +29,8 @@ function windowHandler(name: string): ((raw: string) => void) | undefined {
 }
 
 const PREPAY = {
-  appid: 'app',
   partnerid: 'partner',
-  prepay_id: 'prepay',
+  prepayid: 'prepay',
   noncestr: 'nonce',
   timestamp: 1,
   sign: 'sign',

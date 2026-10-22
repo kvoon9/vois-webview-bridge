@@ -17,9 +17,9 @@ const presetIosBtn = document.querySelector<HTMLButtonElement>('#preset-ios')!
 const SAMPLE_CLOSE_PAGE = {}
 
 const SAMPLE_WECHAT_PREPAY = {
-  appid: 'wx1234567890abcdef',
   partnerid: '1234567890',
-  prepay_id: 'wx2026071312345678901234567890',
+  // Native reads `prepayid` and supplies its own WeChat app id.
+  prepayid: 'wx2026071312345678901234567890',
   noncestr: 'randomnonce123456',
   timestamp: 1752400000,
   sign: 'a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6',

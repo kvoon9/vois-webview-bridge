@@ -97,12 +97,17 @@ declare module '@vois/webview-bridge' {
 
 This brings in the following protocols:
 
-| Protocol `type`     | Mode    | Data            | Response        |
-| ------------------- | ------- | --------------- | --------------- |
-| `close-page`        | send    | none            | —               |
-| `get-page-params`   | request | `GetPageParams` | `PageParamsRes` |
-| `wechat-app-prepay` | request | `WechatPrepay`  | `WechatPayRes`  |
-| `ios-app-prepay`    | request | `IOSPrepay`     | `IOSPayRes`     |
+| Protocol `type`     | Mode    | Data             | Response            | First shipped in         |
+| ------------------- | ------- | ---------------- | ------------------- | ------------------------ |
+| `close-page`        | send    | none             | —                   | Android 5.0.4            |
+| `get-page-params`   | request | `GetPageParams`  | `PageParamsRes`     | Android 5.0.4            |
+| `wechat-app-prepay` | request | `WechatPrepay`   | `WechatPayRes`      | Android 5.0.4            |
+| `ios-app-prepay`    | request | `IOSPrepay`      | `IOSPayRes`         | iOS, unverified          |
+| `start-location`    | request | `StartLocation`  | `StartLocationRes`  | Android 5.0.8 / 10151723 |
+| `get-location`      | request | `{}`             | `GetLocationRes`    | Android 5.0.8 / 10151723 |
+| `get-permissions`   | request | `GetPermissions` | `GetPermissionsRes` | Android 5.0.8 / 10191150 |
+| `write-clipboard`   | request | `WriteClipboard` | `WriteClipboardRes` | Android 5.0.8 / 10201402 |
+| `read-clipboard`    | request | `{}`             | `ReadClipboardRes`  | Android 5.0.8 / 10201402 |
 
 The access token is a page parameter: request `get-page-params` with
 `params: ['access-token']` and read `data['access-token']`.
