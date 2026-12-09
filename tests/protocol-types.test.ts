@@ -1,7 +1,16 @@
 import { describe, expectTypeOf, test } from 'vite-plus/test'
 
-import type { WebviewBridge } from '../src/index.ts'
-import type { GetLocationRes, StartLocationRes, VoisAppProtocolMap } from '../src/vois.ts'
+import type {
+  VoisAppProtocolMap as RootVoisAppProtocolMap,
+  WechatPrepay as RootWechatPrepay,
+  WebviewBridge,
+} from '../src/index.ts'
+import type {
+  GetLocationRes,
+  StartLocationRes,
+  VoisAppProtocolMap,
+  WechatPrepay,
+} from '../src/vois.ts'
 
 /**
  * The built-in map is the wire contract of the shipped apps, so the set of keys
@@ -57,5 +66,10 @@ describe('protocol map types', () => {
 
   test('every shipped protocol is registered', () => {
     expectTypeOf<keyof VoisAppProtocolMap>().toEqualTypeOf<(typeof BUILT_IN_PROTOCOLS)[number]>()
+  })
+
+  test('the root entry exports the Vois protocol types', () => {
+    expectTypeOf<RootVoisAppProtocolMap>().toEqualTypeOf<VoisAppProtocolMap>()
+    expectTypeOf<RootWechatPrepay>().toEqualTypeOf<WechatPrepay>()
   })
 })

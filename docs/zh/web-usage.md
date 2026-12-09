@@ -134,7 +134,7 @@ import '@vois/webview-bridge/vois'
 
 ```ts
 import '@vois/webview-bridge/vois'
-import type { WechatPrepay, IOSPrepay } from '@vois/webview-bridge/vois'
+import type { WechatPrepay, IOSPrepay } from '@vois/webview-bridge'
 
 onBridgeReady((bridge) => {
   bridge.send('close-page')

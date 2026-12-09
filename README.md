@@ -120,7 +120,7 @@ import '@vois/webview-bridge/vois'
 
 // 2. Add your own protocols on top
 import type { BridgeFn } from '@vois/webview-bridge'
-import type { WechatPrepay } from '@vois/webview-bridge/vois'
+import type { WechatPrepay } from '@vois/webview-bridge'
 
 declare module '@vois/webview-bridge' {
   interface BridgeProtocolMap {
@@ -146,11 +146,13 @@ onBridgeReady((bridge) => {
 })
 ```
 
-The payload types (`WechatPrepay`, `IOSPrepay`, etc.) are exported from the same subpath for your convenience:
+The payload types (`WechatPrepay`, `IOSPrepay`, etc.) are exported from the root entry, so a page that only needs the shapes never imports a subpath:
 
 ```ts
-import type { WechatPrepay, IOSPrepay } from '@vois/webview-bridge/vois'
+import type { WechatPrepay, IOSPrepay } from '@vois/webview-bridge'
 ```
+
+The `/vois` subpath exists for the protocol-map augmentation only. When a file needs that augmentation but nothing at runtime, `import type {} from '@vois/webview-bridge/vois'` keeps it type-only.
 
 ### Request example (after you have registered protocols)
 
