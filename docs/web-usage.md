@@ -136,7 +136,7 @@ After this import, the following protocols become available with full type infor
 
 ```ts
 import '@vois/webview-bridge/vois'
-import type { WechatPrepay, IOSPrepay } from '@vois/webview-bridge/vois'
+import type { WechatPrepay, IOSPrepay } from '@vois/webview-bridge'
 
 onBridgeReady((bridge) => {
   bridge.send('close-page')

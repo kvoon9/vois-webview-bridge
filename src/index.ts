@@ -3,3 +3,4 @@ export { BridgeError, BridgeNotAvailableError, BridgeProtocolError } from './err
 export { isAndroid, isIOS, isSupportBridge } from './platform.ts'
 export type { BridgeFn, BridgeProtocolMap } from './protocol.ts'
 export type { UniBridgeCallPayload, WebViewJavascriptBridge, WebviewBridge } from './types.ts'
+export type * from './vois-protocol.ts'
