@@ -22,4 +22,4 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm dlx pkg-pr-new publish
+      - run: pnpm exec pkg-pr-new publish --pnpm --no-compact
