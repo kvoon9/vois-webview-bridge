@@ -70,6 +70,7 @@
     "bumpp": "^11.1.0",
     "esbuild": "^0.28.1",
     "happy-dom": "^20.10.6",
+    "pkg-pr-new": "^0.0.95",
     "typescript": "^6.0.3",
     "vite": "catalog:",
     "vite-plus": "catalog:"
