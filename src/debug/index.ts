@@ -5,6 +5,8 @@ import { DEFAULT_DEBUG_CREDENTIALS } from './credentials.ts'
 import type { DebugCredentials, DebugLogin } from './login.ts'
 import { createDebugSimulator, type DebugSimulator } from './simulator.ts'
 
+export type { DebugSimulator, SimulatorCall, SimulatorOverrides, SimulatorState } from './simulator.ts'
+
 /** Credentials for the explicit fallback; `enableDebugBridge` can replace them. */
 let fallbackCredentials: DebugCredentials = DEFAULT_DEBUG_CREDENTIALS
 
