@@ -3,6 +3,7 @@ import { DEBUG_ACCESS_TOKEN_PATH, DEBUG_LOGIN_PATH } from './access-token-path.t
 import { createDebugLoginGetter, createLocalBridge, setDebugPageParams } from './bridge.ts'
 import { DEFAULT_DEBUG_CREDENTIALS } from './credentials.ts'
 import type { DebugCredentials, DebugLogin } from './login.ts'
+import { createDebugSimulator, type DebugSimulator } from './simulator.ts'
 
 /** Credentials for the explicit fallback; `enableDebugBridge` can replace them. */
 let fallbackCredentials: DebugCredentials = DEFAULT_DEBUG_CREDENTIALS
@@ -138,8 +139,19 @@ export async function loginWithCredentials(credentials: DebugCredentials): Promi
  * ```
  *
  * The resulting bridge answers for the page's life.
+ *
+ * `simulate` installs the native-protocol simulator behind the same bridge:
+ * `start-location` / `get-location` / `get-permissions` / clipboard /
+ * `open-session` / `navigate-to` then answer with the real native shapes
+ * (clamping, exact failure strings), so H5 fallback paths are drivable without a
+ * device. The handle lets tests script fixes, permissions, and per-protocol
+ * answer overrides, and assert on recorded calls. Without it, unknown protocols
+ * answer the framework `Unsupported type` envelope like an old native build.
  */
-export function enableDebugBridge(credentials: DebugCredentials = DEFAULT_DEBUG_CREDENTIALS): void {
+export function enableDebugBridge(
+  credentials: DebugCredentials = DEFAULT_DEBUG_CREDENTIALS,
+  simulate?: boolean,
+): DebugSimulator | undefined {
   fallbackCredentials = credentials
   fallbackLogin = createDebugLoginGetter(credentials)
   // A fresh registration starts a fresh session read; the cached one answered for
@@ -147,5 +159,15 @@ export function enableDebugBridge(credentials: DebugCredentials = DEFAULT_DEBUG_
   sessionForParams = null
   // The session is the server's, so the page asks it who it is; without a debug
   // server the source comes back empty and the pool alone answers.
-  setDebugBridge(() => createLocalBridge({}, servedSessionParams))
+  const simulator = simulate ? createDebugSimulator() : undefined
+  setDebugBridge(() => {
+    const local = createLocalBridge({}, servedSessionParams)
+    if (!simulator) return local
+    return (type, data, onResponse) => {
+      // Page params keep their dedicated answering path; the simulator owns the rest.
+      if (type === 'get-page-params') return local(type, data, onResponse)
+      simulator.call(type, data, onResponse)
+    }
+  })
+  return simulator
 }

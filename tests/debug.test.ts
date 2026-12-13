@@ -80,12 +80,15 @@ describe('debug bridge (createLocalBridge)', () => {
     expect(mockedLogin).not.toHaveBeenCalled()
   })
 
-  test('answers unknown protocols without logging in', async () => {
+  test('answers unknown protocols with the framework unsupported envelope', async () => {
     const nativeCall = createLocalBridge()
 
+    // An old native build answers `-1 "Unsupported type: <type>"` (contract §1.4);
+    // the debug bridge mirrors that so H5's fallback paths run in a browser.
     await expect(request(nativeCall, 'close-page')).resolves.toEqual({
-      errcode: 0,
-      errmsg: '',
+      type: 'close-page',
+      errcode: -1,
+      errmsg: 'Unsupported type: close-page',
       data: {},
     })
     expect(mockedLogin).not.toHaveBeenCalled()
