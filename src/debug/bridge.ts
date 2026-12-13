@@ -114,7 +114,7 @@ export function createLocalBridge(
 
     const answer = (source: Record<string, string> = pool): void => {
       const keys = names.length > 0 ? names : Object.keys(source)
-      respond(JSON.stringify({ errcode: 0, errmsg: '', data: pick(source, keys) }))
+      respond(JSON.stringify({ type, errcode: 0, errmsg: '', data: pick(source, keys) }))
     }
 
     // `login-id` belongs to the account the server session holds, so a read that

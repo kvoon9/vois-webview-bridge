@@ -209,6 +209,30 @@ if (isWebviewDebug()) enableDebugBridge()
 - `enableDebugBridge(credentials?)` — registers a bridge that is ready immediately. Its `get-page-params` answers static debug environment params (plus any params the local bridge was constructed with) and **never logs in**, so native-returned page params stay the first source of truth.
 - `getDebugAccessToken()` — the explicit fallback. Only when `get-page-params` had no `access-token` should a dev / debug-preview page call this. It first reads the token a debug server minted (below), and only without one logs in with the fixed debug account (or the credentials passed to `enableDebugBridge`). Concurrent logins share one session, a success is reused, and a failure is forgotten so the next call retries.
 
+### Native protocol simulator
+
+`enableDebugBridge(credentials?, true)` installs a native-protocol simulator behind the same bridge. It answers the Vois protocols with the contract's wire shapes (`docs/native/bridge-contract` §3.3–3.11): location clamping and session semantics (`0 + location: null` before the first fix, `location not running` without a session, `1001 permission denied` for a denied `location` permission), permissions, clipboard, `open-session`, `navigate-to`, `close-page`, and `get-feature-support`. Every answer echoes the request `type`; a request without one answers `Missing type field`.
+
+```ts
+const simulator = enableDebugBridge(undefined, true)
+
+simulator?.setLocation({ latitude: 22.6305, longitude: 114.0668 }) // script a fix
+simulator?.setPermissions({ location: false }) // drive the 1001 path
+simulator?.override('wechat-app-prepay', {
+  // script any catalog type
+  type: 'wechat-app-prepay',
+  errcode: 0,
+  errmsg: '',
+  data: { wxpaycode: 0 },
+})
+simulator?.setEnabled(false) // old-build persona: every type answers Unsupported
+simulator?.state() // recorded calls and current scripting
+```
+
+`wechat-app-prepay` / `ios-app-prepay` answer `Unsupported type` by default because a browser cannot complete a payment; script the envelope you need through `override`. The simulator records every call until `resetCalls()`, and `resetScript()` restores overrides, permissions, fix, and session to defaults.
+
+Unknown protocols answer the framework `Unsupported type: <type>` envelope, exactly as an old native build does, so H5 fallback paths keyed on that string run in a browser too.
+
 ### Debug server token
 
 A browser cannot mint a usable token by itself: the app signs in over **plain TCP** on the gateway `POST /v2/gateway-server` assigns, and tokens minted on the WebSocket gateway are rejected by the `/v1` and `/v2` HTTP APIs with `31 授权失效`. Only Node can open that socket, so `@vois/webview-bridge/vite` mints it and the debug login reads it first:

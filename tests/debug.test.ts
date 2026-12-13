@@ -39,11 +39,13 @@ describe('debug bridge (createLocalBridge)', () => {
     const nativeCall = createLocalBridge()
 
     await expect(request(nativeCall, 'get-page-params', pageParams([]))).resolves.toEqual({
+      type: 'get-page-params',
       errcode: 0,
       errmsg: '',
       data: { 'device-type': 'debug', theme: 'light', lang: 'zh-CN' },
     })
     await expect(request(nativeCall, 'get-page-params', pageParams(['theme']))).resolves.toEqual({
+      type: 'get-page-params',
       errcode: 0,
       errmsg: '',
       data: { theme: 'light' },
@@ -51,7 +53,7 @@ describe('debug bridge (createLocalBridge)', () => {
     // The token is not part of the static defaults; native-first flows fall back explicitly.
     await expect(
       request(nativeCall, 'get-page-params', pageParams(['access-token'])),
-    ).resolves.toEqual({ errcode: 0, errmsg: '', data: {} })
+    ).resolves.toEqual({ type: 'get-page-params', errcode: 0, errmsg: '', data: {} })
     expect(mockedLogin).not.toHaveBeenCalled()
   })
 
@@ -61,12 +63,14 @@ describe('debug bridge (createLocalBridge)', () => {
     await expect(
       request(nativeCall, 'get-page-params', pageParams(['access-token', 'login-id'])),
     ).resolves.toEqual({
+      type: 'get-page-params',
       errcode: 0,
       errmsg: '',
       data: { 'access-token': 'synthetic-token', 'login-id': '441' },
     })
 
     await expect(request(nativeCall, 'get-page-params', pageParams([]))).resolves.toEqual({
+      type: 'get-page-params',
       errcode: 0,
       errmsg: '',
       data: {
@@ -252,7 +256,12 @@ describe('loginWithCredentials', () => {
     const bridge = onReady.mock.calls[0]![0] as WebviewBridge
     await expect(
       bridge.request('get-page-params', { page: 'test', params: ['login-id'] }),
-    ).resolves.toEqual({ errcode: 0, errmsg: '', data: { 'login-id': '1541034' } })
+    ).resolves.toEqual({
+      type: 'get-page-params',
+      errcode: 0,
+      errmsg: '',
+      data: { 'login-id': '1541034' },
+    })
   })
 })
 
@@ -278,9 +287,15 @@ describe('enableDebugBridge page params', () => {
     const bridge = onReady.mock.calls[0]![0] as WebviewBridge
     await expect(
       bridge.request('get-page-params', { page: 'test', params: ['login-id'] }),
-    ).resolves.toEqual({ errcode: 0, errmsg: '', data: { 'login-id': '1541034' } })
+    ).resolves.toEqual({
+      type: 'get-page-params',
+      errcode: 0,
+      errmsg: '',
+      data: { 'login-id': '1541034' },
+    })
     // The whole-set read serves it too, alongside the debug environment defaults.
     await expect(bridge.request('get-page-params', { page: 'test', params: [] })).resolves.toEqual({
+      type: 'get-page-params',
       errcode: 0,
       errmsg: '',
       data: {
@@ -306,7 +321,12 @@ describe('enableDebugBridge page params', () => {
     const bridge = onReady.mock.calls[0]![0] as WebviewBridge
     await expect(
       bridge.request('get-page-params', { page: 'test', params: ['theme'] }),
-    ).resolves.toEqual({ errcode: 0, errmsg: '', data: { theme: 'light' } })
+    ).resolves.toEqual({
+      type: 'get-page-params',
+      errcode: 0,
+      errmsg: '',
+      data: { theme: 'light' },
+    })
     expect(fetchMock).not.toHaveBeenCalled()
   })
 })
@@ -326,8 +346,9 @@ describe('enableDebugBridge', () => {
     const bridge = onReady.mock.calls[0]![0] as WebviewBridge
     await expect(
       bridge.request('get-page-params', { page: 'test', params: ['access-token'] }),
-    ).resolves.toEqual({ errcode: 0, errmsg: '', data: {} })
+    ).resolves.toEqual({ type: 'get-page-params', errcode: 0, errmsg: '', data: {} })
     await expect(bridge.request('get-page-params', { page: 'test', params: [] })).resolves.toEqual({
+      type: 'get-page-params',
       errcode: 0,
       errmsg: '',
       data: { 'device-type': 'debug', theme: 'light', lang: 'zh-CN' },

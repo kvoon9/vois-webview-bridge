@@ -5,7 +5,12 @@ import { DEFAULT_DEBUG_CREDENTIALS } from './credentials.ts'
 import type { DebugCredentials, DebugLogin } from './login.ts'
 import { createDebugSimulator, type DebugSimulator } from './simulator.ts'
 
-export type { DebugSimulator, SimulatorCall, SimulatorOverrides, SimulatorState } from './simulator.ts'
+export type {
+  DebugSimulator,
+  SimulatorCall,
+  SimulatorOverrides,
+  SimulatorState,
+} from './simulator.ts'
 
 /** Credentials for the explicit fallback; `enableDebugBridge` can replace them. */
 let fallbackCredentials: DebugCredentials = DEFAULT_DEBUG_CREDENTIALS
@@ -159,9 +164,12 @@ export function enableDebugBridge(
   // A fresh registration starts a fresh session read; the cached one answered for
   // whatever was signed in at the time.
   sessionForParams = null
-  // The session is the server's, so the page asks it who it is; without a debug
-  // server the source comes back empty and the pool alone answers.
-  const simulator = simulate ? createDebugSimulator() : undefined
+  // Re-enabling in the same page keeps one simulator: a ready bridge captured an
+  // earlier factory's dispatcher, so minting a second simulator would leave the
+  // delivered wire and the returned handle talking to different instances.
+  if (!simulate) activeSimulator = undefined
+  else activeSimulator ??= createDebugSimulator()
+  const simulator = activeSimulator
   setDebugBridge(() => {
     const local = createLocalBridge({}, servedSessionParams)
     if (!simulator) return local
@@ -173,3 +181,6 @@ export function enableDebugBridge(
   })
   return simulator
 }
+
+/** The page's one simulator, kept across a re-enable (see `enableDebugBridge`). */
+let activeSimulator: DebugSimulator | undefined
