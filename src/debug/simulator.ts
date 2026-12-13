@@ -184,7 +184,7 @@ export function createDebugSimulator(options: SimulatorOptions = {}): DebugSimul
         return ok(
           Object.fromEntries(
             names
-              .filter((name) => name in permissions)
+              .filter((name) => (KNOWN_PERMISSION_GROUPS as readonly string[]).includes(name))
               .map((name) => [name, permissions[name] ?? true]),
           ),
         )
