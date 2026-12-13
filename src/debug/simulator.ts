@@ -94,6 +94,16 @@ const SIMULATED_TYPES: ReadonlySet<string> = new Set([
 /** Session types `open-session` accepts (contract §3.10). */
 const SESSION_TYPES = [1, 2, 8, 17, 18, 19, 20]
 
+/** Every permission group the app's contract defines (contract §3.5). */
+const KNOWN_PERMISSION_GROUPS = [
+  'location',
+  'background-location',
+  'audio-recording',
+  'camera',
+  'nearby-devices',
+  'notification',
+] as const
+
 /**
  * Create the native-side simulator behind a debug bridge.
  *
@@ -164,13 +174,18 @@ export function createDebugSimulator(options: SimulatorOptions = {}): DebugSimul
         })
       case 'get-permissions': {
         const asked = (data as { params?: unknown } | undefined)?.params
-        const names = Array.isArray(asked)
-          ? asked.filter((name): name is string => typeof name === 'string')
-          : Object.keys(permissions)
+        // Omitted or empty asks every known group; the sim's default is a fully
+        // granted app (a scripted value overrides it per group).
+        const names =
+          Array.isArray(asked) && asked.length > 0
+            ? asked.filter((name): name is string => typeof name === 'string')
+            : [...KNOWN_PERMISSION_GROUPS]
         // Unknown groups are silently omitted (contract §3.5), not answered false.
         return ok(
           Object.fromEntries(
-            names.filter((name) => name in permissions).map((name) => [name, permissions[name]!]),
+            names
+              .filter((name) => name in permissions)
+              .map((name) => [name, permissions[name] ?? true]),
           ),
         )
       }

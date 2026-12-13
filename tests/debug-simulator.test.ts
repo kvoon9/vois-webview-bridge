@@ -129,22 +129,42 @@ describe('debug simulator (raw dispatcher)', () => {
     })
   })
 
-  test('get-permissions filters unknown groups and omits unscripted ones', async () => {
+  test('get-permissions filters unknown groups and defaults known ones to granted', async () => {
     const sim = createDebugSimulator({ permissions: { location: true } })
 
     await expect(
       request(sim.call, 'get-permissions', { params: ['location', 'camera'] }),
-    ).resolves.toEqual({ errcode: 0, errmsg: '', data: { location: true } })
+    ).resolves.toEqual({ errcode: 0, errmsg: '', data: { location: true, camera: true } })
     await expect(request(sim.call, 'get-permissions', { params: ['nope'] })).resolves.toEqual({
       errcode: 0,
       errmsg: '',
       data: {},
     })
 
+    // Empty params means "every known group" (contract §3.5): all six answer,
+    // scripted values overriding the granted default.
+    await expect(request(sim.call, 'get-permissions', { params: [] })).resolves.toEqual({
+      errcode: 0,
+      errmsg: '',
+      data: {
+        location: true,
+        'background-location': true,
+        'audio-recording': true,
+        camera: true,
+        'nearby-devices': true,
+        notification: true,
+      },
+    })
+
     sim.setPermissions({ camera: false })
     await expect(
       request(sim.call, 'get-permissions', { params: ['location', 'camera'] }),
     ).resolves.toEqual({ errcode: 0, errmsg: '', data: { location: true, camera: false } })
+    await expect(request(sim.call, 'get-permissions', { params: ['camera'] })).resolves.toEqual({
+      errcode: 0,
+      errmsg: '',
+      data: { camera: false },
+    })
   })
 
   test('open-session validates id and type, then answers success', async () => {
