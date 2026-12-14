@@ -1,5 +1,6 @@
 import type { NativeCall } from '../types.ts'
 import { loginForToken, type DebugCredentials, type DebugLogin } from './login.ts'
+import { unsupportedAnswer } from './simulator.ts'
 
 /** Environment params a debug session reports without any login. */
 const STATIC_PARAMS: Record<string, string> = {
@@ -82,9 +83,13 @@ export type DebugParamSource = () => Promise<Record<string, string>>
  * its names waits for it; an adopted value always wins, since it is what this page
  * signed in as.
  *
- * Unknown protocols are ignored on purpose. A debug session has no native side to
- * close a page or start a payment, and throwing would turn a page's normal flow
- * into a crash.
+ * Unknown protocols answer the framework-level `Unsupported type: <type>`
+ * envelope, exactly as an old native build does (contract §1.4): H5 keys its
+ * fallback paths on that string, and a synthetic success would keep those paths
+ * unreachable in a browser. Protocols the debug simulator implements
+ * (`@vois/webview-bridge/debug`'s `enableDebugBridge({ simulate })`) are handled
+ * there instead; both only apply to debug sessions — a real native side never
+ * reaches this code.
  */
 export function createLocalBridge(
   pageParams: Record<string, string> = {},
@@ -94,7 +99,9 @@ export function createLocalBridge(
   livePool = pool
 
   return (type, data, onResponse) => {
-    if (type !== 'get-page-params') return onResponse?.('{"errcode":0,"errmsg":"","data":{}}')
+    if (type !== 'get-page-params') {
+      return onResponse?.(unsupportedAnswer(type))
+    }
 
     const respond = onResponse
     if (!respond) return
@@ -107,7 +114,7 @@ export function createLocalBridge(
 
     const answer = (source: Record<string, string> = pool): void => {
       const keys = names.length > 0 ? names : Object.keys(source)
-      respond(JSON.stringify({ errcode: 0, errmsg: '', data: pick(source, keys) }))
+      respond(JSON.stringify({ type, errcode: 0, errmsg: '', data: pick(source, keys) }))
     }
 
     // `login-id` belongs to the account the server session holds, so a read that
